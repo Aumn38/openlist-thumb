@@ -527,3 +527,5 @@ jobs:
         with:
           name: "OpenList-Mobile-iOS-${{ env.ver_name }}"
           path: "${{ env.output }}/OpenList-Mobile.ipa"
+
+# thumb: debug build for thumbnail fallback (PR to trigger debug APK + release)
