@@ -68,8 +68,7 @@ class _ConnectPageState extends State<ConnectPage> {
                 }),
               ),
             ),
-            if (session.isConnected &&
-                session.kind == ConnectionKind.remote) ...[
+            if (session.isConnected) ...[
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => _run(session.logout),

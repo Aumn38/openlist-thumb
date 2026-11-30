@@ -92,6 +92,8 @@ jobs:
     name: Build OpenList Android APK (Dev)
     needs: [version, libs]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       release_output: "${{ github.workspace }}/build/app/outputs/apk/release"
       debug_output: "${{ github.workspace }}/build/app/outputs/flutter-apk"
@@ -527,3 +529,5 @@ jobs:
         with:
           name: "OpenList-Mobile-iOS-${{ env.ver_name }}"
           path: "${{ env.output }}/OpenList-Mobile.ipa"
+
+# thumb: debug build for thumbnail fallback (PR to trigger debug APK + release)

@@ -8,6 +8,7 @@ import 'package:openlist_mobile/api/session.dart';
 import 'package:openlist_mobile/contant/native_bridge.dart';
 import 'package:openlist_mobile/design/theme.dart';
 import 'package:openlist_mobile/generated/l10n.dart';
+import 'package:openlist_mobile/pages/native/connect_page.dart';
 import 'package:openlist_mobile/pages/native/users_page.dart';
 import 'package:openlist_mobile/pages/native/server_page.dart';
 import 'package:openlist_mobile/pages/native/settings_admin_page.dart';
@@ -78,22 +79,20 @@ class SettingsScreen extends StatelessWidget {
                     color: isDark ? Colors.white70 : Colors.black54,
                   ),
                 ),
-                trailing: session.kind == ConnectionKind.remote
-                    ? TextButton(
-                        onPressed: () async {
-                          final confirmed = await _showConfirmDialog(
-                            context,
-                            S.current.signOutConfirmTitle,
-                            S.current.signOutConfirmMessage,
-                          );
-                          if (confirmed) {
-                            await session.logout();
-                            await session.connectLocal();
-                          }
-                        },
-                        child: Text(S.current.signOut),
-                      )
-                    : null,
+                trailing: TextButton(
+                  onPressed: () async {
+                    final confirmed = await _showConfirmDialog(
+                      context,
+                      S.current.signOutConfirmTitle,
+                      S.current.signOutConfirmMessage,
+                    );
+                    if (confirmed) {
+                      await session.logout();
+                      await Get.to<bool>(() => const ConnectPage());
+                    }
+                  },
+                  child: Text(S.current.signOut),
+                ),
               ),
             ),
             const SizedBox(height: AppDesign.space24),

@@ -82,52 +82,16 @@ jobs:
           path: ${{ github.workspace }}/android/app/libs
           key: openlist-aar-go${{ needs.version.outputs.go_version }}-${{ needs.version.outputs.openlist_version }}-${{ needs.version.outputs.openlist_web_version }}-${{ hashFiles('openlist-lib/**', '.github/workflows/build_openlist.yaml') }}
 
-      - name: Download OpenList Source Code
+      # Prebuilt AAR (upstream v4.2.9): gomobile bind fails with Go 1.27
+      # (`go mod tidy` in its temp dir: "missing module declaration"), and
+      # the OpenList source requires Go >= 1.26.4, so Go cannot be pinned
+      # down. Download the prebuilt AAR instead of building from source.
+      - name: Download prebuilt OpenList Android AAR
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          cd $GITHUB_WORKSPACE/openlist-lib/scripts
-          chmod +x *.sh
-          ./init_openlist.sh
-          ./init_web.sh
-
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
-        if: steps.cache.outputs.cache-hit != 'true'
-        with:
-          go-version: ${{ needs.version.outputs.go_version }}
-
-      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
-        if: steps.cache.outputs.cache-hit != 'true'
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - uses: nttld/setup-ndk@v1
-        id: setup-ndk
-        if: steps.cache.outputs.cache-hit != 'true'
-        with:
-          ndk-version: r28c
-
-      - name: Setup Gradle
-        if: steps.cache.outputs.cache-hit != 'true'
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
-
-      # Tests run after init_gomobile.sh because its `go get` calls resolve
-      # the go.mod edits made by init_openlist.sh; before that go.mod is stale.
-      - name: Test and Build OpenList Android AAR
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          cd $GITHUB_WORKSPACE/openlist-lib/scripts
-          chmod +x *.sh
-          ./init_gomobile.sh
-          (cd .. && go test -count=1 ./openlistlib/...)
-          ./gobind.sh
-        env:
-          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
-          OPENLIST_VERSION: ${{ needs.version.outputs.openlist_version }}
-          OPENLIST_WEB_VERSION: ${{ needs.version.outputs.openlist_web_version }}
-          OPENLIST_BUILT_AT: ${{ needs.version.outputs.openlist_built_at }}
-          OPENLIST_GIT_COMMIT: ${{ needs.version.outputs.openlist_git_commit }}
-          OPENLIST_GIT_AUTHOR: The OpenList Projects Contributors <noreply@oplist.org>
+          mkdir -p "${{ github.workspace }}/android/app/libs"
+          curl -fsSL -o "${{ github.workspace }}/android/app/libs/openlistlib.aar" "https://github.com/Aumn38/openlist-thumb/releases/download/libs-v4.2.9/openlistlib.aar"
+          ls -la "${{ github.workspace }}/android/app/libs/"
 
       - name: Save OpenList Android AAR
         if: steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true'
@@ -161,32 +125,16 @@ jobs:
           path: ${{ github.workspace }}/ios/Frameworks
           key: openlist-xcframework-go${{ needs.version.outputs.go_version }}-${{ needs.version.outputs.openlist_version }}-${{ needs.version.outputs.openlist_web_version }}-${{ hashFiles('openlist-lib/**', '.github/workflows/build_openlist.yaml') }}
 
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
-        if: steps.cache.outputs.cache-hit != 'true'
-        with:
-          go-version: ${{ needs.version.outputs.go_version }}
-
-      - name: Download OpenList Source Code
+      # Prebuilt xcframework (upstream v4.2.9): same gomobile/Go 1.27 issue.
+      - name: Download prebuilt OpenList iOS Framework
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          cd $GITHUB_WORKSPACE/openlist-lib/scripts
-          chmod +x *.sh
-          ./init_openlist.sh
-          ./init_web_ios.sh
-
-      - name: Build OpenList iOS Framework
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          cd $GITHUB_WORKSPACE/openlist-lib/scripts
-          chmod +x *.sh
-          ./init_gomobile.sh
-          ./gobind_ios.sh
-        env:
-          OPENLIST_VERSION: ${{ needs.version.outputs.openlist_version }}
-          OPENLIST_WEB_VERSION: ${{ needs.version.outputs.openlist_web_version }}
-          OPENLIST_BUILT_AT: ${{ needs.version.outputs.openlist_built_at }}
-          OPENLIST_GIT_COMMIT: ${{ needs.version.outputs.openlist_git_commit }}
-          OPENLIST_GIT_AUTHOR: The OpenList Projects Contributors <noreply@oplist.org>
+          mkdir -p "${{ github.workspace }}/ios/Frameworks"
+          cd "${{ github.workspace }}/ios/Frameworks"
+          curl -fsSL -o openlist-ios-xcframework.zip "https://github.com/Aumn38/openlist-thumb/releases/download/libs-v4.2.9/openlist-ios-xcframework.zip"
+          unzip -o -q openlist-ios-xcframework.zip
+          rm openlist-ios-xcframework.zip
+          ls -la
 
       - name: Save OpenList iOS Framework
         if: steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true'

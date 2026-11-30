@@ -683,6 +683,12 @@ class _FilesController extends GetxController {
 
     try {
       if (!_session.isConnected) {
+        // After an explicit sign-out, do not silently reconnect to the
+        // embedded core; the user chose to stay signed out.
+        if (_session.stayDisconnected) {
+          error.value = S.current.notConnected;
+          return;
+        }
         await _session.connectLocal();
       }
 
