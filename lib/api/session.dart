@@ -40,10 +40,16 @@ class OpenListSession extends ChangeNotifier {
   UserInfo? _user;
   ConnectionKind _kind = ConnectionKind.local;
 
+  /// Set by an explicit sign-out. While true the app must not silently
+  /// reconnect to the embedded core, so a sign-out actually sticks until
+  /// the user connects again on purpose.
+  bool _stayDisconnected = false;
+
   OpenListClient? get client => _client;
   UserInfo? get user => _user;
   ConnectionKind get kind => _kind;
   bool get isConnected => _client != null && _user != null;
+  bool get stayDisconnected => _stayDisconnected;
 
   FsApi get fs => FsApi(_require());
   TaskApi get tasks => TaskApi(_require());
@@ -163,6 +169,7 @@ class OpenListSession extends ChangeNotifier {
       }
       await prefs.setString(_kKind, ConnectionKind.local.name);
     }
+    _stayDisconnected = true;
     _reset(ConnectionKind.local);
   }
 
@@ -172,6 +179,7 @@ class OpenListSession extends ChangeNotifier {
     _client = client;
     _user = user;
     _kind = kind;
+    _stayDisconnected = false;
     notifyListeners();
   }
 
