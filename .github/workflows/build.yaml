@@ -92,6 +92,8 @@ jobs:
     name: Build OpenList Android APK (Dev)
     needs: [version, libs]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       release_output: "${{ github.workspace }}/build/app/outputs/apk/release"
       debug_output: "${{ github.workspace }}/build/app/outputs/flutter-apk"
